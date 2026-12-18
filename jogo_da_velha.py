@@ -1,7 +1,7 @@
 import tkinter as tk
 import os, sys
 from random import choice
-from pygame import event, mixer
+from pygame import mixer
 resource_path = lambda path: os.path.join(getattr(sys, '_MEIPASS', os.path.abspath(".")), path)
 
 class JogoDaVelha:
@@ -15,13 +15,11 @@ class JogoDaVelha:
         self.tabuleiro = [[None for l in range(3)] for l in range(3)]
         self.jogador_atual = choice(['X', 'O'])
         self.fim_jogo = False
-        self.imagem = {'X':tk.PhotoImage(file=resource_path('assets/img/x-mn.png')), 'O':tk.PhotoImage(file=resource_path('assets/img/o-mn.png')), 'T':tk.PhotoImage(file=resource_path('assets/img/thewsdev.png'))}
+        self.imagem = {'X':tk.PhotoImage(file=resource_path('assets/img/x-mn.png')), 'O':tk.PhotoImage(file=resource_path('assets/img/o-mn.png'))}
         self.canvas = tk.Canvas(self.janela, width=500, height=500, background='#100f24')
         self.canvas.pack()
         self.criar_tabuleiro()
-        if self.jogador_atual == 'O': self.inteli_artificial()
         self.criar_texto = self.canvas.create_text(250, 480, text=f'JOGADOR: {self.jogador_atual}', fill='#edeada', font=('Courier New', 16, 'bold'))
-        self.canvas.create_image(250,10, image=(self.imagem['T']))
         self.canvas.bind('<Button-1>', self.clicar)
 
     def criar_tabuleiro(self):
@@ -42,35 +40,12 @@ class JogoDaVelha:
                 if self.jogador_atual == 'X':
                     self.tabuleiro[clique_y][clique_x] = 'X'
                     self.jogador_atual = 'O'
-                    self.verificar_vencedor()
-                    self.inteli_artificial()
                 else:
                     self.tabuleiro[clique_y][clique_x] = 'O'
                     self.jogador_atual = 'X'
                 self.canvas.image = self.imagem
                 self.canvas.itemconfig(self.criar_texto, text=f'JOGADOR: {self.jogador_atual}')
                 self.verificar_vencedor()
-
-    def inteli_artificial(self):
-        if self.fim_jogo: return
-        jogadas = [(i, j) for i in range(3) for j in range(3) if self.tabuleiro[i][j] is None]
-        def pode_vencer(jogador):
-            for i, j in jogadas:
-                self.tabuleiro[i][j] = 'O'
-                vencer = self.inteli_verifica_vencedor(jogador)
-                self.tabuleiro[i][j] = None
-                if vencer:
-                    return (i, j)
-            return None
-        check = pode_vencer('O') or pode_vencer('X') or choice(jogadas)
-        x_posiçao, y_posiçao = [self.offset + p * self.celula + 1 for p in [check[1], check[0]]]
-        self.canvas.after(500, lambda: self.clicar(type('Event', (), {'x': x_posiçao, 'y': y_posiçao})))
-
-    def inteli_verifica_vencedor(self, jogador):
-        linhas = any(all(self.tabuleiro[i][j] == jogador for j in range(3)) for i in range(3))
-        colunas = any(all(self.tabuleiro[j][i] == jogador for j in range(3)) for i in range(3))
-        diagonais = (all(self.tabuleiro[i][i] == jogador for i in range(3)) or all(self.tabuleiro[i][2-i] == jogador for i in range(3)))
-        return linhas or colunas or diagonais
 
     def verificar_vencedor(self): 
         for i in range(3):
